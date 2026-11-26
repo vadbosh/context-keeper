@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.2 — 2026-11-26
+
+### Fixed
+
+- **The installer warns when automatic compaction is off.** With
+  `"autoCompactEnabled": false` in `~/.claude/settings.json`, Claude Code
+  never starts a compaction, so the PreCompact hook has nothing to block and
+  the user gets no line at the threshold — the block stops silently.
+  Measured on this machine: the key appeared between 2026-11-10 and
+  2026-11-15, and a session grew to 831k tokens with no line. `./install.sh`
+  now reports the key and leaves it as the user set it. The READMEs say the
+  same.
+
 ## 0.5.1 — 2026-10-09
 
 ### Security

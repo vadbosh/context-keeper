@@ -104,6 +104,13 @@ def main():
         print(f"  claude: {SETTINGS} is not valid JSON — not touched", file=sys.stderr)
         return 1
     after = patch(json.loads(before), a.bin, a.window, a.remove, a.allow_auto)
+    # Claude Code with automatic compaction off never starts one, so there is
+    # nothing for the PreCompact hook to block and the user is never told the
+    # threshold was reached. The setting is the user's; it is reported, not changed.
+    if not a.remove and not a.allow_auto and data.get("autoCompactEnabled") is False:
+        print('  ! ~/.claude/settings.json has "autoCompactEnabled": false — Claude Code '
+              "never starts a compaction, so context-keeper has nothing to block and no "
+              "warning appears at the threshold. Remove the line to get the warning back.")
     if after == data:
         print("  = ~/.claude/settings.json")
         return 0

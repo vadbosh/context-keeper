@@ -263,6 +263,22 @@ if [ "$a1" = "\"$home/bin/context-keeper snapshot --allow-auto\"" ] && [ "$a2" =
     case "$(inst --allow-auto >/dev/null 2>&1; state)" in *notice=0*) ok "install: --allow-auto switches automatic compaction on, a plain re-run off" ;;
         *) no "install: --allow-auto drops the notice hook" "got [$(state)]" ;; esac; inst > /dev/null 2>&1
 else no "install: --allow-auto switches automatic compaction on, a plain re-run off" "[$a1] then [$a2]"; fi
+if grep -q autoCompactEnabled "$tmp/i1.out"; then no "install: no warning while automatic compaction is on" "$(grep autoCompactEnabled "$tmp/i1.out")"
+else ok "install: no warning while automatic compaction is on"; fi
+# With autoCompactEnabled false Claude Code never starts a compaction, so the
+# PreCompact hook has nothing to block and the user is never told.
+python3 - "$home/.claude/settings.json" <<'PY'
+import json, sys
+p = sys.argv[1]; d = json.load(open(p)); d["autoCompactEnabled"] = False
+json.dump(d, open(p, "w"), indent=2)
+PY
+inst > "$tmp/i3.out" 2>&1
+if grep -q '"autoCompactEnabled": false' "$tmp/i3.out" && grep -q '"autoCompactEnabled": false' "$home/.claude/settings.json"; then
+    ok "install: autoCompactEnabled false is reported and left as the user set it"
+else no "install: autoCompactEnabled false is reported and left as the user set it" "$(tail -2 "$tmp/i3.out")"; fi
+if inst --allow-auto 2>&1 | grep -q autoCompactEnabled; then no "install: --allow-auto does not warn about autoCompactEnabled" "warned"
+else ok "install: --allow-auto does not warn about autoCompactEnabled"; fi
+inst > /dev/null 2>&1
 inst --uninstall > /dev/null 2>&1
 s3="$(state)"
 if [ "$s3" = "pre=0 foreign=True start=0: notice=0 window=600000 model=kept-by-the-user" ] &&

@@ -57,6 +57,11 @@ The threshold is the window times a percentage. `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE
 lowers it: with `85`, a window of 400000 is blocked at 340k. For 400k with `85`,
 set `autoCompactWindow` to 470000. `--window` sets it only where it is not set.
 
+The block works only while automatic compaction is on. With
+`"autoCompactEnabled": false` in `~/.claude/settings.json`, Claude Code never
+starts a compaction: there is nothing to block, and no line appears at the
+threshold. The installer warns about this and leaves the setting as it is.
+
 To let Claude Code compact on its own, install with `--allow-auto`; a re-run
 without the flag turns it off again.
 
